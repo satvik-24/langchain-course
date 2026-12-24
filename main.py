@@ -1,4 +1,6 @@
 from dotenv import load_dotenv
+from pydantic import BaseModel, Field
+from typing import List
 load_dotenv()
 from langchain.agents import create_agent
 from langchain.tools import tool
@@ -23,14 +25,23 @@ def search(query:str) -> str:
     print(f"Searching the web for {query}")
   return tavily.search(query=query)
 """
+class Source(BaseModel):
+    """Schema for the source used by agent"""
+    url:str=Field(description="The url of the source")
+
+class AgentResponse(BaseModel):
+    """Schema for the response used by agent with answer and sources"""
+    sources:List[Source]=Field(default_factory=list,description="list of the sources used to generate the response")
+    answer:str=Field(description="The answer to the query")
+
 
 def main():
     print("Hello from langchain-course!")
-    llm=ChatOllama(model="gemma4:e2b")
+    llm=ChatOllama(model="gemma4:e4b")
     #tools=[search]
     tools=[TavilySearch()]
-    agent=create_agent(llm,tools=tools)
-    result=agent.invoke({"messages":[HumanMessage(content="search for 3 job postings for AI engineer in india on linkedin and list their details?")]})
+    agent=create_agent(llm,tools=tools,response_format=AgentResponse)
+    result=agent.invoke({"messages":[HumanMessage(content="search for 1 job postings for AI engineer in india on linkedin and list their details?")]})
     print(result["messages"][-1].content)
 
     for message in result["messages"]:
