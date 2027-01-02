@@ -16,7 +16,7 @@ if __name__ == "__main__":
     
     pc.create_index(name=index_name,
     vector_type="dense",
-    dimension=1536,
+    dimension=2560,
     metric="cosine",
     spec=ServerlessSpec(cloud="aws",region="us-east-1")
     )
